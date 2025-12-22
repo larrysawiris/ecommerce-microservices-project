@@ -1,12 +1,27 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
-// API URLs
-const CATALOG_URL = import.meta.env.VITE_CATALOG_URL || "http://localhost:8001"
-const CART_URL = import.meta.env.VITE_CART_URL || "http://localhost:8002"
-const ORDER_URL = import.meta.env.VITE_ORDER_URL || "http://localhost:8003"
-const USER_URL = import.meta.env.VITE_USER_URL || "http://localhost:8005"
-const PAYMENT_URL = import.meta.env.VITE_PAYMENT_URL || "http://localhost:8006"
+// API URLs - Use relative paths for nginx proxy in production, or direct URLs for development
+// In production, nginx proxies /api/* to backend services
+// In development, use localhost ports directly
+const getApiHost = () => {
+  // Check if running in production with env-config.js
+  if (typeof window !== 'undefined' && window.ENV && window.ENV.API_HOST) {
+    return window.ENV.API_HOST;
+  }
+  return 'localhost';
+};
+
+const API_HOST = getApiHost();
+const IS_PRODUCTION = API_HOST !== 'localhost';
+
+// For production: use NodePort URLs directly accessible from browser
+// For development: use localhost
+const CATALOG_URL = IS_PRODUCTION ? `http://${API_HOST}:30001` : "http://localhost:8001"
+const CART_URL = IS_PRODUCTION ? `http://${API_HOST}:30002` : "http://localhost:8002"
+const ORDER_URL = IS_PRODUCTION ? `http://${API_HOST}:30003` : "http://localhost:8003"
+const USER_URL = IS_PRODUCTION ? `http://${API_HOST}:30005` : "http://localhost:8005"
+const PAYMENT_URL = IS_PRODUCTION ? `http://${API_HOST}:30006` : "http://localhost:8006"
 
 function App() {
   const [products, setProducts] = useState([])

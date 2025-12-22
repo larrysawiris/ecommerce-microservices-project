@@ -64,4 +64,5 @@ spec:
     - protocol: TCP
       port: 8005
       targetPort: 8005
-  type: ClusterIP
+      nodePort: 30005
+  type: NodePort

@@ -64,4 +64,5 @@ spec:
     - protocol: TCP
       port: 8006
       targetPort: 8006
-  type: ClusterIP
+      nodePort: 30006
+  type: NodePort
