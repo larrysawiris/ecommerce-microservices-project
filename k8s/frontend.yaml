@@ -21,10 +21,9 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
-          env:
-            # Set this to your Ubuntu server's IP address
-            - name: API_HOST
-              value: "YOUR_SERVER_IP"
+          envFrom:
+            - configMapRef:
+                name: service-urls
           resources:
             requests:
               memory: "64Mi"
