@@ -16,15 +16,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-CREDENTIALS_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)), 
-    "nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json"
+# Support both Kubernetes secrets mount and local development
+CREDENTIALS_PATH = os.environ.get(
+    "GOOGLE_APPLICATION_CREDENTIALS",
+    os.path.join(
+        os.path.dirname(os.path.dirname(__file__)), 
+        "nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json"
+    )
 )
 
 cred = credentials.Certificate(CREDENTIALS_PATH)
 firebase_admin.initialize_app(cred)
 db = firestore.client()
 products_ref = db.collection('products')
+
 
 class Product(BaseModel):
     id: int

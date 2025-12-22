@@ -2,18 +2,18 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
+# Install curl for health checks
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
 # Copy requirements first for better caching
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
-COPY . .
+COPY main.py .
 
-# Copy Firebase credentials from parent directory
-COPY ../nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json /app/firebase-credentials.json
-
-# Set environment variable for credentials path
-ENV GOOGLE_APPLICATION_CREDENTIALS=/app/firebase-credentials.json
+# Set environment variable for credentials path (will be mounted)
+ENV GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/firebase-credentials.json
 
 # Expose port
 EXPOSE 8001

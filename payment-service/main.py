@@ -18,9 +18,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-CREDENTIALS_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)), 
-    "nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json"
+# Support both Kubernetes secrets mount and local development
+CREDENTIALS_PATH = os.environ.get(
+    "GOOGLE_APPLICATION_CREDENTIALS",
+    os.path.join(
+        os.path.dirname(os.path.dirname(__file__)), 
+        "nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json"
+    )
 )
 
 try:
@@ -32,6 +36,7 @@ except ValueError:
 db = firestore.client()
 payments_ref = db.collection('payments')
 orders_ref = db.collection('orders')
+
 
 class PaymentRequest(BaseModel):
     order_id: int

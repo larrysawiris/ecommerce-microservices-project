@@ -51,6 +51,16 @@ function App() {
     else setCart([])
   }, [user])
 
+  // Auto-refresh orders every 30 seconds when on orders tab
+  useEffect(() => {
+    if (activeTab === 'orders' && user) {
+      fetchOrders()
+      const interval = setInterval(fetchOrders, 30000)
+      return () => clearInterval(interval)
+    }
+  }, [activeTab, user])
+
+
   const verifySession = async () => {
     try {
       const res = await fetch(`${USER_URL}/auth/verify?token=${userToken}`)
@@ -560,23 +570,65 @@ function App() {
 
         {activeTab === 'orders' && (
           <section className="orders-page">
-            <h1>{isAdmin ? 'All Orders' : 'My Orders'}</h1>
+            <div className="page-header">
+              <h1>{isAdmin ? 'All Orders' : 'Order Tracking Dashboard'}</h1>
+              <button className="btn btn-outline btn-sm" onClick={fetchOrders}>
+                🔄 Refresh
+              </button>
+            </div>
             {orders.length === 0 ? (
               <div className="empty-state"><p>No orders yet</p></div>
             ) : (
               <div className="orders-list">
-                {orders.map((order, idx) => (
-                  <div key={idx} className="order-card">
-                    <div className="order-header">
-                      <span>Order #{String(order.order_id).padStart(5, '0')}</span>
-                      <span className={`status status-${order.status || 'confirmed'}`}>{order.status || 'Confirmed'}</span>
+                {orders.map((order, idx) => {
+                  const statusSteps = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'];
+                  const currentStep = statusSteps.indexOf((order.status || 'confirmed').toLowerCase());
+                  const isCancelled = order.status?.toLowerCase() === 'cancelled';
+
+                  return (
+                    <div key={idx} className="order-card order-card-enhanced">
+                      <div className="order-header">
+                        <div className="order-id-section">
+                          <span className="order-number">Order #{String(order.order_id).padStart(5, '0')}</span>
+                          <span className="order-date">{order.created_at ? new Date(order.created_at).toLocaleDateString() : ''}</span>
+                        </div>
+                        <span className={`status status-${order.status || 'confirmed'}`}>
+                          {isCancelled ? '❌ Cancelled' : order.status || 'Confirmed'}
+                        </span>
+                      </div>
+
+                      {/* Order Status Timeline */}
+                      {!isCancelled && (
+                        <div className="order-timeline">
+                          {statusSteps.map((step, stepIdx) => (
+                            <div key={step} className={`timeline-step ${stepIdx <= currentStep ? 'completed' : ''} ${stepIdx === currentStep ? 'current' : ''}`}>
+                              <div className="timeline-icon">
+                                {stepIdx < currentStep ? '✓' : stepIdx === currentStep ? '●' : '○'}
+                              </div>
+                              <div className="timeline-label">{step.charAt(0).toUpperCase() + step.slice(1)}</div>
+                              {stepIdx < statusSteps.length - 1 && (
+                                <div className={`timeline-connector ${stepIdx < currentStep ? 'completed' : ''}`}></div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="order-body">
+                        <div className="order-details-row">
+                          <span className="order-items-count">📦 {order.items?.length || 0} items</span>
+                          <span className="order-total">${order.total_price?.toFixed(2)}</span>
+                        </div>
+                        {order.payment_status && (
+                          <div className="order-payment-status">
+                            💳 Payment: <span className={`payment-${order.payment_status}`}>{order.payment_status}</span>
+                          </div>
+                        )}
+                        {isAdmin && <p className="order-user">👤 User ID: {order.user_id}</p>}
+                      </div>
                     </div>
-                    <div className="order-body">
-                      <p>{order.items?.length || 0} items • ${order.total_price?.toFixed(2)}</p>
-                      {isAdmin && <p className="order-user">User ID: {order.user_id}</p>}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>

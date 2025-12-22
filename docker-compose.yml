@@ -1,0 +1,123 @@
+version: '3.8'
+
+services:
+  catalog-service:
+    build: ./catalog-service
+    ports:
+      - "8001:8001"
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/firebase-credentials.json
+    volumes:
+      - ./nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json:/app/secrets/firebase-credentials.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ecommerce-network
+
+  cart-service:
+    build: ./cart-service
+    ports:
+      - "8002:8002"
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/firebase-credentials.json
+    volumes:
+      - ./nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json:/app/secrets/firebase-credentials.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ecommerce-network
+
+  order-service:
+    build: ./order-service
+    ports:
+      - "8003:8003"
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/firebase-credentials.json
+    volumes:
+      - ./nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json:/app/secrets/firebase-credentials.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ecommerce-network
+
+  admin-service:
+    build: ./admin-service
+    ports:
+      - "8004:8004"
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/firebase-credentials.json
+    volumes:
+      - ./nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json:/app/secrets/firebase-credentials.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ecommerce-network
+
+  user-service:
+    build: ./user-service
+    ports:
+      - "8005:8005"
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/firebase-credentials.json
+    volumes:
+      - ./nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json:/app/secrets/firebase-credentials.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8005/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ecommerce-network
+
+  payment-service:
+    build: ./payment-service
+    ports:
+      - "8006:8006"
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/firebase-credentials.json
+    volumes:
+      - ./nexushub-7994a-firebase-adminsdk-fbsvc-ea584cdb29.json:/app/secrets/firebase-credentials.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ecommerce-network
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_CATALOG_URL=http://catalog-service:8001
+      - VITE_CART_URL=http://cart-service:8002
+      - VITE_ORDER_URL=http://order-service:8003
+      - VITE_ADMIN_URL=http://admin-service:8004
+      - VITE_USER_URL=http://user-service:8005
+      - VITE_PAYMENT_URL=http://payment-service:8006
+    depends_on:
+      - catalog-service
+      - cart-service
+      - order-service
+      - admin-service
+      - user-service
+      - payment-service
+    networks:
+      - ecommerce-network
+
+networks:
+  ecommerce-network:
+    driver: bridge

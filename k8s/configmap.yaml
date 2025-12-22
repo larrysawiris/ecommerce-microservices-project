@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: service-urls
+  namespace: ecommerce
+data:
+  CATALOG_URL: "http://catalog-service:8001"
+  CART_URL: "http://cart-service:8002"
+  ORDER_URL: "http://order-service:8003"
+  ADMIN_URL: "http://admin-service:8004"
+  USER_URL: "http://user-service:8005"
+  PAYMENT_URL: "http://payment-service:8006"

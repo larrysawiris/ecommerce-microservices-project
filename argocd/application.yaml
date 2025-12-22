@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ecommerce-microservices
+  namespace: argocd
+spec:
+  project: default
+  source:
+    # Replace with your Git repository URL
+    repoURL: https://github.com/YOUR_USERNAME/ecommerce-microservices-project.git
+    targetRevision: HEAD
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ecommerce
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+# ArgoCD Application for E-Commerce Microservices
+# 
+# Prerequisites:
+# 1. ArgoCD installed in cluster: kubectl create namespace argocd && kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+# 2. Update repoURL to your Git repository
+# 3. If private repo, configure ArgoCD with repository credentials
+#
+# Apply this manifest:
+#   kubectl apply -f argocd/application.yaml
+#
+# Access ArgoCD UI:
+#   kubectl port-forward svc/argocd-server -n argocd 8080:443
+#   Open: https://localhost:8080
+#   Username: admin
+#   Password: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
